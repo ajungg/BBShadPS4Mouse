@@ -1,0 +1,36 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -B build -A x64
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Create release zip
+        run: |
+          Compress-Archive -Path build/bin/Release/BBMouseAndFOV.dll, build/bin/Release/BBMouseInjector.exe -DestinationPath BBShadPS4Mouse-${{ github.ref_name }}.zip
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            BBShadPS4Mouse-${{ github.ref_name }}.zip
+            build/bin/Release/BBMouseAndFOV.dll
+            build/bin/Release/BBMouseInjector.exe
+          generate_release_notes: true
